@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Emini</string>
+    <string name="accessibility_service_description">Allows Emini to perform voice-commanded scrolling, screen reading, navigation, and verified tap gestures across apps when explicitly enabled by you. No screen data is sent unless you trigger a command.</string>
+    <string name="notification_listener_label">Emini Notification Bridge</string>
+    <string name="voice_interaction_label">Emini Assistant</string>
+    <string name="tile_label">Ask Emini</string>
+    <string name="overlay_channel_name">Emini Active Assistant</string>
+    <string name="overlay_channel_description">Keeps the floating liquid-glass assistant pill and optional wake trigger ready.</string>
+    <string name="overlay_notification_title">Emini is ready</string>
+    <string name="overlay_notification_text">Tap to launch voice command or use the floating orb.</string>
+    <string name="overlay_notification_listening">Listening for your wake phrase…</string>
+    <string name="overlay_stop_action">Stop</string>
+    <string name="cd_emini_orb">Activate Emini voice assistant</string>
+    <string name="cd_attach_file">Attach any file</string>
+    <string name="cd_pick_photo">Edit or attach photo</string>
+    <string name="cd_send_command">Send command</string>
+    <string name="cd_apk_hub">Open APK download and QR hub</string>
+    <string name="cd_stop_listening">Stop listening</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Navigate back</string>
+</resources>

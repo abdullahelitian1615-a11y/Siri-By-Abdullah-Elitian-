@@ -1,0 +1,6 @@
+{
+  "name": "Emini",
+  "description": "Liquid-glass voice and automation assistant powered by APinex AI with multi-model smart routing, accessibility action queues, and APK QR hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
