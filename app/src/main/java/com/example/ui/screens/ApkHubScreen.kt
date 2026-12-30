@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.InstallMobile
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +63,9 @@ import com.example.ui.theme.ObsidianElevated
 @Composable
 fun ApkHubScreen(
     entries: List<ApkEntryEntity>,
+    ghFetching: Boolean,
+    ghStatus: String?,
+    onFetchGitHubApk: (String) -> Unit,
     onAddEntry: (name: String, version: String, url: String, notes: String) -> Unit,
     onTogglePin: (ApkEntryEntity) -> Unit,
     onDeleteEntry: (ApkEntryEntity) -> Unit,
@@ -70,6 +75,7 @@ fun ApkHubScreen(
     val context = LocalContext.current
     var showAddDialog by remember { mutableStateOf(false) }
     var quickUrl by remember { mutableStateOf("") }
+    var githubRepo by remember { mutableStateOf("") }
     var searchApkQuery by remember { mutableStateOf("") }
 
     LazyColumn(
@@ -101,6 +107,51 @@ fun ApkHubScreen(
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Add")
+                }
+            }
+        }
+
+        // Automated GitHub Releases APK Fetcher
+        item(key = "github_release_card") {
+            GlassCard(modifier = Modifier.fillMaxWidth(), highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.CloudDownload, contentDescription = null, tint = LiquidMint)
+                        Text("GitHub Pre-Built APK", style = MaterialTheme.typography.titleMedium, color = InkPrimary)
+                    }
+                    Text(
+                        "Push this repo to GitHub and GitHub Actions automatically builds & publishes emini-latest.apk. Enter owner/repo below to fetch the direct download button and QR code (no login needed for public repos).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkSecondary
+                    )
+                    OutlinedTextField(
+                        value = githubRepo,
+                        onValueChange = { githubRepo = it },
+                        label = { Text("owner/repository") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("github_repo_input")
+                    )
+                    Button(
+                        onClick = { onFetchGitHubApk(githubRepo) },
+                        enabled = githubRepo.isNotBlank() && !ghFetching,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("fetch_github_apk_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = LiquidMint, contentColor = InkOnAccent)
+                    ) {
+                        if (ghFetching) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = InkOnAccent)
+                        } else {
+                            Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Fetch Latest Release APK")
+                        }
+                    }
+                    ghStatus?.let { status ->
+                        Text(status, style = MaterialTheme.typography.bodySmall, color = LiquidCyan)
+                    }
                 }
             }
         }

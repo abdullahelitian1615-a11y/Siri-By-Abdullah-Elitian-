@@ -15,6 +15,7 @@ import com.example.data.db.ApkEntryEntity
 import com.example.data.db.ChatMessageEntity
 import com.example.data.db.LocalModelEntity
 import com.example.data.db.WakePhraseEntity
+import com.example.data.github.GitHubReleaseFetcher
 import com.example.data.hf.HfModelSummary
 import com.example.data.hf.HfRepoFile
 import com.example.data.hf.ModelFormatFilter
@@ -101,6 +102,12 @@ class EminiViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _inspectedError = MutableStateFlow<String?>(null)
     val inspectedError: StateFlow<String?> = _inspectedError.asStateFlow()
+
+    private val _ghFetching = MutableStateFlow(false)
+    val ghFetching: StateFlow<Boolean> = _ghFetching.asStateFlow()
+
+    private val _ghStatus = MutableStateFlow<String?>(null)
+    val ghStatus: StateFlow<String?> = _ghStatus.asStateFlow()
 
     val models: StateFlow<List<ApinexModelSpec>> = router.models
     val healthSnapshots: StateFlow<Map<String, ModelHealthSnapshot>> = router.healthSnapshots
@@ -497,6 +504,30 @@ class EminiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun togglePinApk(entry: ApkEntryEntity) {
         viewModelScope.launch { db.apkEntryDao().update(entry.copy(isPinned = !entry.isPinned)) }
+    }
+
+    fun fetchGitHubReleaseApk(repoInput: String) {
+        viewModelScope.launch {
+            _ghFetching.value = true
+            _ghStatus.value = null
+            val res = GitHubReleaseFetcher.fetchLatestApk(repoInput)
+            _ghFetching.value = false
+            res.onSuccess { rel ->
+                val sizeMb = if (rel.sizeBytes > 0) "%.1f MB".format(rel.sizeBytes / (1024.0 * 1024.0)) else ""
+                db.apkEntryDao().insert(
+                    ApkEntryEntity(
+                        appName = rel.assetName.removeSuffix(".apk"),
+                        version = rel.tagName,
+                        downloadUrl = rel.downloadUrl,
+                        notes = listOf(rel.repo, sizeMb).filter { it.isNotBlank() }.joinToString(" • "),
+                        isPinned = true
+                    )
+                )
+                _ghStatus.value = "Found ${rel.assetName} (${rel.tagName}) — ready to download & scan QR!"
+            }.onFailure { err ->
+                _ghStatus.value = err.message ?: "Could not fetch GitHub Release APK."
+            }
+        }
     }
 
     fun deleteApkEntry(entry: ApkEntryEntity) {

@@ -161,6 +161,8 @@ private fun EminiAppRoot(viewModel: EminiViewModel) {
     val inspectedLoading by viewModel.inspectedLoading.collectAsStateWithLifecycle()
     val inspectedError by viewModel.inspectedError.collectAsStateWithLifecycle()
     val apkEntries by viewModel.apkEntries.collectAsStateWithLifecycle()
+    val ghFetching by viewModel.ghFetching.collectAsStateWithLifecycle()
+    val ghStatus by viewModel.ghStatus.collectAsStateWithLifecycle()
     val wakePhrases by viewModel.wakePhrases.collectAsStateWithLifecycle()
     val wakeEngineStatus by viewModel.wakeEngineStatus.collectAsStateWithLifecycle()
     val actionLogs by viewModel.actionLogs.collectAsStateWithLifecycle()
@@ -421,6 +423,9 @@ private fun EminiAppRoot(viewModel: EminiViewModel) {
 
                     EminiTab.APK -> ApkHubScreen(
                         entries = apkEntries,
+                        ghFetching = ghFetching,
+                        ghStatus = ghStatus,
+                        onFetchGitHubApk = { viewModel.fetchGitHubReleaseApk(it) },
                         onAddEntry = { n, v, u, notes -> viewModel.addApkEntry(n, v, u, notes) },
                         onTogglePin = { viewModel.togglePinApk(it) },
                         onDeleteEntry = { viewModel.deleteApkEntry(it) },
